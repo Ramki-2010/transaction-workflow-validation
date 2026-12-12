@@ -2,14 +2,14 @@ using Microsoft.Playwright;
 
 namespace TransactionWorkflow.UiTests.Pages;
 
-/// <summary>Accessible operations for the local invoice payment form.</summary>
+/// <summary>Browser actions and accessible locators for the local invoice-request flow.</summary>
 public sealed class PaymentFormPage(IPage page)
 {
     private ILocator InvoiceReference => page.GetByLabel("Invoice reference");
     private ILocator Amount => page.GetByLabel("Amount (USD)");
-    private ILocator SubmitButton => page.GetByRole(AriaRole.Button, new() { Name = "Record payment" });
+    private ILocator SubmitButton => page.GetByRole(AriaRole.Button, new() { Name = "Validate request" });
     private ILocator ValidationMessage => page.GetByRole(AriaRole.Alert);
-    private ILocator Confirmation => page.GetByRole(AriaRole.Status);
+    private ILocator AcceptedState => page.GetByRole(AriaRole.Status);
 
     public async Task OpenAsync(string filePath)
     {
@@ -24,7 +24,9 @@ public sealed class PaymentFormPage(IPage page)
     }
 
     public Task<string> GetValidationMessageAsync() => ValidationMessage.InnerTextAsync();
-    public Task<string> GetConfirmationAsync() => Confirmation.InnerTextAsync();
+    public Task<string> GetAcceptedStateAsync() => AcceptedState.InnerTextAsync();
     public Task<string?> GetInvoiceInvalidStateAsync() => InvoiceReference.GetAttributeAsync("aria-invalid");
     public Task<string?> GetAmountInvalidStateAsync() => Amount.GetAttributeAsync("aria-invalid");
 }
+
+
