@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice Payment Demo</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #172334; background: #f4f7fb; }
+    body { max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
+    main { padding: 2rem; border: 1px solid #d7deea; border-radius: .7rem; background: white; }
+    label { display: block; margin: 1rem 0 .25rem; font-weight: 650; }
+    input { box-sizing: border-box; width: 100%; padding: .65rem; border: 1px solid #7b8798; border-radius: .3rem; font: inherit; }
+    button { margin-top: 1.1rem; padding: .65rem 1rem; border: 0; border-radius: .3rem; background: #164b8c; color: white; font: inherit; cursor: pointer; }
+    #error { min-height: 1.5em; color: #a42121; }
+    #status { min-height: 1.5em; color: #165c37; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Record an invoice payment</h1>
+    <p>This local demo records no payment details and does not process a real transaction.</p>
+    <form id="payment-form" novalidate>
+      <label for="invoice">Invoice reference</label>
+      <input id="invoice" name="invoice" autocomplete="off" aria-describedby="invoice-help error" aria-invalid="false" required>
+      <small id="invoice-help">Use 3-20 letters, digits, or hyphens.</small>
+      <label for="amount">Amount (USD)</label>
+      <input id="amount" name="amount" type="number" min="0.01" max="100000.00" step="0.01" inputmode="decimal" aria-describedby="amount-help error" aria-invalid="false" required>
+      <small id="amount-help">Enter an amount from 0.01 to 100,000.00, with up to two decimal places.</small>
+      <button type="submit">Record payment</button>
+    </form>
+    <p id="error" role="alert" aria-live="assertive"></p>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    const form = document.querySelector('#payment-form');
+    const invoiceInput = document.querySelector('#invoice');
+    const amountInput = document.querySelector('#amount');
+    const error = document.querySelector('#error');
+    const status = document.querySelector('#status');
+    const invoicePattern = /^[A-Z0-9][A-Z0-9-]{2,19}$/i;
+    const amountPattern = /^\d+(\.\d{1,2})?$/;
+
+    function clearValidation() {
+      error.textContent = '';
+      status.textContent = '';
+      invoiceInput.setAttribute('aria-invalid', 'false');
+      amountInput.setAttribute('aria-invalid', 'false');
+    }
+
+    function showValidationError(input, message) {
+      error.textContent = message;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearValidation();
+
+      const invoice = invoiceInput.value.trim();
+      const amountText = amountInput.value.trim();
+      const amount = Number(amountText);
+
+      if (!invoice) {
+        showValidationError(invoiceInput, 'Enter an invoice reference.');
+        return;
+      }
+      if (!invoicePattern.test(invoice)) {
+        showValidationError(invoiceInput, 'Use 3-20 letters, digits, or hyphens for the invoice reference.');
+        return;
+      }
+      if (!amountText || !Number.isFinite(amount)) {
+        showValidationError(amountInput, 'Enter a valid amount.');
+        return;
+      }
+      if (amount < 0.01) {
+        showValidationError(amountInput, 'Amount must be at least 0.01.');
+        return;
+      }
+      if (amount > 100000) {
+        showValidationError(amountInput, 'Amount must not exceed 100,000.00.');
+        return;
+      }
+      if (!amountPattern.test(amountText)) {
+        showValidationError(amountInput, 'Enter a valid amount with no more than two decimal places.');
+        return;
+      }
+      status.textContent = `Payment recorded for ${invoice}: $${amount.toFixed(2)}`;
+    });
+  </script>
+</body>
+</html>
