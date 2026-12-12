@@ -1,36 +1,37 @@
 ---
-name: Bug report
-about: Report a reproducible issue in the local demo or UI tests
-title: "[Bug]: "
-labels: bug
+name: Report a reproducible issue
+about: Capture a behavior that can be checked and reproduced
+title: ""
+labels: ""
 assignees: ""
 ---
 
-## Summary
-Describe one issue and its user-visible impact.
-
-## Case and revision
-- Case ID (if applicable):
-- Commit or revision:
+## What happened?
+Describe the behavior and why it is unexpected.
 
 ## Reproduction
-1. Preconditions:
-2. Steps:
-3. Test data (synthetic only):
+- Case ID, if applicable:
+- Revision or commit:
+- Preconditions:
+- Steps:
+  1.
+  2.
+  3.
+- Synthetic input used:
 
-## Expected result
-
-## Actual result
+## Expected and actual result
+- Expected:
+- Actual:
 
 ## Environment
 - Operating system:
 - Browser and version:
 - .NET SDK:
-- Command (if applicable):
+- Command, if relevant:
 
-## Severity and reproducibility
-- Severity: blocker / high / medium / low
-- Reproducibility: always / intermittent / once
+## Impact
+- Severity: low / medium / high / blocker
+- Reproducibility: once / intermittent / every attempt
 
 ## Evidence
-Attach screenshots or logs only after removing personal or financial data.
+Attach a screenshot or log if it helps. Remove personal, account, or payment data first.
