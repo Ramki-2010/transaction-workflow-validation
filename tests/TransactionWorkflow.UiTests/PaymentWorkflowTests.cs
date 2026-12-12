@@ -19,13 +19,13 @@ public sealed class PaymentWorkflowTests : PageTest
 
     [Test]
     [Category("Smoke")]
-    public async Task ValidInvoiceAndAmount_ShowConfirmation()
+    public async Task ValidInvoiceAndAmount_ShowsValidatedRequest()
     {
         await _paymentForm.SubmitAsync("INV-1001", "125.50");
 
-        var confirmation = await _paymentForm.GetConfirmationAsync();
-        Assert.That(confirmation, Does.Contain("Payment recorded for INV-1001"));
-        Assert.That(confirmation, Does.Contain("$125.50"));
+        var acceptedState = await _paymentForm.GetAcceptedStateAsync();
+        Assert.That(acceptedState, Does.Contain("Request validated for INV-1001"));
+        Assert.That(acceptedState, Does.Contain("$125.50"));
         Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
         Assert.That(await _paymentForm.GetInvoiceInvalidStateAsync(), Is.EqualTo("false"));
         Assert.That(await _paymentForm.GetAmountInvalidStateAsync(), Is.EqualTo("false"));
@@ -38,12 +38,12 @@ public sealed class PaymentWorkflowTests : PageTest
     [TestCase("1.001", "Enter a valid amount with no more than two decimal places.")]
     [TestCase("100000.01", "Amount must not exceed 100,000.00.")]
     [Category("Validation")]
-    public async Task InvalidAmount_ShowsValidationAndNoConfirmation(string amount, string expectedMessage)
+    public async Task InvalidAmount_ShowsErrorWithoutAcceptedState(string amount, string expectedMessage)
     {
         await _paymentForm.SubmitAsync("INV-1002", amount);
 
         Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.EqualTo(expectedMessage));
-        Assert.That(await _paymentForm.GetConfirmationAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Is.Empty);
         Assert.That(await _paymentForm.GetAmountInvalidStateAsync(), Is.EqualTo("true"));
     }
 
@@ -55,25 +55,25 @@ public sealed class PaymentWorkflowTests : PageTest
         await _paymentForm.SubmitAsync("INV-1004", amount);
 
         Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
-        Assert.That(await _paymentForm.GetConfirmationAsync(), Does.Contain($"Payment recorded for INV-1004: ${amount}"));
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Does.Contain($"Request validated for INV-1004: ${amount}"));
     }
 
     [TestCase("", "Enter an invoice reference.")]
     [TestCase("   ", "Enter an invoice reference.")]
     [TestCase("INV_#7", "Use 3-20 letters, digits, or hyphens for the invoice reference.")]
     [Category("Validation")]
-    public async Task InvalidInvoiceReference_ShowsValidationAndNoConfirmation(string invoice, string expectedMessage)
+    public async Task InvalidInvoiceReference_ShowsErrorWithoutAcceptedState(string invoice, string expectedMessage)
     {
         await _paymentForm.SubmitAsync(invoice, "25.00");
 
         Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.EqualTo(expectedMessage));
-        Assert.That(await _paymentForm.GetConfirmationAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Is.Empty);
         Assert.That(await _paymentForm.GetInvoiceInvalidStateAsync(), Is.EqualTo("true"));
     }
 
     [Test]
     [Category("Recovery")]
-    public async Task CorrectingInvalidAmount_ClearsErrorAndShowsConfirmation()
+    public async Task CorrectingInvalidAmount_ClearsErrorAndShowsAcceptedState()
     {
         await _paymentForm.SubmitAsync("INV-1003", "0.00");
         Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Not.Empty);
@@ -82,7 +82,9 @@ public sealed class PaymentWorkflowTests : PageTest
         await _paymentForm.SubmitAsync("INV-1003", "25.00");
 
         Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
-        Assert.That(await _paymentForm.GetConfirmationAsync(), Does.Contain("Payment recorded for INV-1003"));
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Does.Contain("Request validated for INV-1003"));
         Assert.That(await _paymentForm.GetAmountInvalidStateAsync(), Is.EqualTo("false"));
     }
 }
+
+
