@@ -1,10 +1,10 @@
 # Swaragam payment integration sketch
 
-**Status: exploration only.** This note connects the current local flow to a possible hosted Swaragam direction. It is not an API specification, and no service integration exists today.
+This note outlines a possible path from the local invoice-request flow to a hosted Swaragam payment service. The current implementation begins at the browser; the service contract remains to be designed.
 
-## What exists today
+## Current shape
 
-The [Swaragam architecture](https://github.com/Ramki-2010/Swaragam/blob/main/docs/ARCHITECTURE.md) describes a local audio-analysis pipeline: vocal isolation, pitch extraction, feature modeling, and raga scoring. It has no payment API or transaction service. This repository is separate and contains a static invoice-request page plus C# Playwright UI tests. The page validates browser input and displays a local accepted state; it cannot create, store, or settle a transaction.
+The [Swaragam architecture](https://github.com/Ramki-2010/Swaragam/blob/main/docs/ARCHITECTURE.md) describes a local audio-analysis pipeline: vocal isolation, pitch extraction, feature modeling, and raga scoring. This repository is a separate workstream with a static invoice-request page and C# Playwright UI tests. The tests cover input validation and user-visible states.
 
 ## Possible boundary
 
@@ -24,17 +24,15 @@ Payment provider adapter  ---->  provider
     +--------------------------------+
 ```
 
-This browser prototype is useful for discussing the user-facing start of that flow. It is not the client or service boundary shown above yet.
+The current browser flow explores the user's entry point. The application API, provider adapter, and transaction lifecycle are the next design and implementation layers.
 
-## Design constraints worth keeping
+## Candidate safeguards
 
-1. **The browser should not be authoritative for price.** A future request should identify a server-defined plan or operation; the service should resolve amount and currency from trusted configuration.
-2. **Retries must not silently create another charge.** Define an idempotency key and how long an attempt remains reusable before implementing retry behavior.
-3. **A browser redirect is not final settlement evidence.** The service should own transaction state and reconcile signed provider events or provider status checks.
-4. **Keep payment credentials out of the Swaragam application.** Use the provider's hosted or tokenized flow; do not collect or persist raw card details in this system.
-5. **Make states observable without leaking secrets.** Support logs need transaction identifiers and transitions, not card data or payment tokens.
-
-These are design principles to evaluate, not implemented controls.
+1. **Keep price authoritative on the server.** The browser should identify a plan or operation; the service should resolve amount and currency from trusted configuration.
+2. **Make retries idempotent.** Define an idempotency key and how long a payment attempt can be reused.
+3. **Let the service own transaction state.** Reconcile signed provider events or provider status checks; let the browser reflect the service's transaction state.
+4. **Keep payment credentials outside the Swaragam application.** Use the provider's hosted or tokenized flow so raw card details stay with the provider.
+5. **Make status observable without exposing secrets.** Support records should carry transaction identifiers and state transitions while keeping card data and payment tokens out of logs.
 
 ## Questions to resolve before an API
 
@@ -46,7 +44,7 @@ These are design principles to evaluate, not implemented controls.
 - How are duplicates, timeouts, cancellations, refunds, and provider outages reconciled?
 - What data is retained, for how long, and which support roles can see it?
 
-Until these choices are made, the local amount field is only a way to exercise input behavior. It should not be copied into a production request schema.
+The local amount field currently exercises input behavior. The future request schema should reflect the product and pricing decisions above.
 
 ## Suggested implementation sequence
 
@@ -55,15 +53,12 @@ Until these choices are made, the local amount field is only a way to exercise i
 3. Add contract tests against a fake provider, including timeout, decline, duplicate retry, and delayed confirmation.
 4. Implement server-owned pricing and idempotent payment attempts.
 5. Add provider callback verification and reconciliation tests.
-6. Only then connect a provider's test environment and build the hosted client path.
+6. Connect a provider's test environment and build the hosted client path.
 
-Each step should leave an auditable result; the page's accepted state is not evidence of a completed payment.
+Capture evidence at every step; the service should own the terminal transaction state shown to the user.
 
-## Relationship to other projects
+## Related work
 
-- [Swaragam](https://github.com/Ramki-2010/Swaragam): the research application this exploration may support if it moves toward a hosted product.
-- [JARVIS](https://github.com/Ramki-2010/JARVIS): a separate local-first automation project; it is related through engineering practice, not through code or runtime dependencies.
-
-
-
+- [Swaragam](https://github.com/Ramki-2010/Swaragam): the research application this payment-flow exploration may support as it moves toward hosted use.
+- [JARVIS](https://github.com/Ramki-2010/JARVIS): another personal project, focused on local-first automation.
 
