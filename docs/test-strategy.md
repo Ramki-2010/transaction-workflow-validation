@@ -2,7 +2,7 @@
 
 ## Intent
 
-The current prototype stops at the browser. I want to know that the rules visible on this screen behave consistently before using them to shape an API contract. A useful failure should tell me which input rule broke, what the user saw, and whether the page recovered after correction.
+The current prototype stops at the browser. I want to know that the rules visible on this screen behave consistently before using them to shape an API contract. A useful failure should point to the input rule, the message a person saw, and whether the page recovered after correction.
 
 ## Risks this suite can examine
 
@@ -11,17 +11,17 @@ The current prototype stops at the browser. I want to know that the rules visibl
 | High | An invalid invoice reference or amount reaches the accepted state | Required fields, malformed reference, amount range and precision; rejected cases assert no accepted state |
 | High | A valid request is rejected or displayed inconsistently | Valid sample and both inclusive amount limits; two-decimal display |
 | Medium | An error remains after the user fixes the input | Correct an invalid amount, then check the alert and accepted state |
-| Out of scope | Duplicate charges, provider callbacks, persistence, authentication, or authorization | No API, provider, database, or identity layer exists in this prototype |
+| Next layer | Duplicate charges, provider callbacks, persistence, authentication, authorization | Cover these with service and contract tests once the API is defined |
 
 ## Model and assumptions
 
-- Tests open the checked-in `demo/index.html`; they do not call a network service.
+- Tests run directly against the checked-in local `demo/index.html`.
 - The demo accepts invoice references of 3–20 letters, digits, or hyphens.
 - The demo amount range is `0.01` to `100000.00`, inclusive, with up to two decimal places.
-- Amounts are displayed as USD for the exercise. There is no conversion, billing policy, or transaction settlement.
+- Amounts display as USD in this exercise; conversion and billing policy belong to the service design.
 - All test inputs are synthetic.
 
-Those limits keep the current UI deterministic. They should not be copied into a future API or product spec until pricing, currency, account, and provider rules are decided.
+These limits keep the current UI deterministic. Define production limits with pricing, currency, account, and provider rules in the API contract.
 
 ## Test design
 
@@ -33,7 +33,7 @@ Those limits keep the current UI deterministic. They should not be copied into a
 
 ## Useful next test layer
 
-Once a service contract exists, add API-level checks for server-owned pricing, idempotency, authentication, and transaction-state transitions. A fake provider should make decline, timeout, retry, and delayed confirmation deterministic. Those tests are future work; this suite does not cover them.
+Once a service contract exists, add API-level checks for server-owned pricing, idempotency, authentication, and transaction-state transitions. A fake provider should make decline, timeout, retry, and delayed confirmation deterministic. These checks belong to the next layer of the project.
 
 ## Environment and run
 
@@ -50,6 +50,8 @@ dotnet test .\TransactionWorkflow.sln --no-build
 
 For a defect, capture the case ID, revision, operating system and browser, preconditions, exact steps, expected and actual behavior, severity, and reproducibility. Remove personal or financial data from screenshots and logs. The repository issue template follows this format.
 
-## Exit criteria and present status
+## Execution record
 
-Call this suite verified only after running the commands, recording the actual environment and counts, and documenting open defects. The code and case matrix have been reviewed, but **no test run is recorded yet**.
+The suite was run on 2026-12-12 against revision `986d868b2aad81e66703236ebcab7c72b16bc5a6` on Windows 11 Home x64, .NET SDK 8.0.428, and Playwright Chromium 159.0.8154.6. Build succeeded with 0 warnings and 0 errors; 13 UI cases passed, 0 failed, and 0 were skipped. See [`test-cases.md`](test-cases.md) for the command and full run record.
+
+
