@@ -1,65 +1,66 @@
-# Transaction Workflow Validation
+# Swaragam payment-flow exploration
 
-A small, local payment-form demo with a C# Playwright UI test suite. This project is a hands-on portfolio project for practicing how to turn workflow requirements into readable, repeatable UI checks.
+A separate engineering workstream around a question that may matter if [Swaragam](https://github.com/Ramki-2010/Swaragam) grows from a local research tool into a hosted service: where should payment handling sit, and what must the browser and service agree on?
 
-**Repository:** [Ramki-2010/transaction-workflow-validation](https://github.com/Ramki-2010/transaction-workflow-validation)  
-**Status:** Work in progress. The code and test cases are drafted and reviewed; tests have not yet been run.
+This repository is at the first, deliberately small step. It contains a local invoice-request screen and a C# Playwright suite for its input rules and feedback. It does **not** connect to Swaragam, expose an API, store transactions, or contact a payment provider.
 
-## Why this project
+## Why this exists
 
-I wanted a focused way to practice UI automation around a transaction-style workflow: entering details, validating input, submitting, and recovering from errors. A local demo keeps the exercise reproducible and avoids depending on real payment services or personal data. The scenarios and supporting documents are meant to make the testing decisions easy to review and extend.
+[Swaragam's current architecture](https://github.com/Ramki-2010/Swaragam/blob/main/docs/ARCHITECTURE.md) is about extracting and comparing musical features from Carnatic vocal recordings. Payment handling belongs to a different boundary. Before coupling those concerns, I wanted a concrete flow to examine: a person enters an invoice reference and amount, sees why an invalid request was rejected, and can correct it. Those details make a useful starting point for thinking about a future service contract, retries, and transaction state.
 
-This is a learning project. It is not a production payment system and does not represent healthcare or payment-provider integration.
+The current screen only validates values in the browser and displays a local accepted state. No money moves. Treating that distinction clearly is part of the design: the next version should get its authority from a service, not from a number the browser can change.
 
-## Design reference
+## Relationship to Swaragam
 
-The structure was informed by reviewing [hippo-digital/playwright-specflow-pom-dotnet](https://github.com/hippo-digital/playwright-specflow-pom-dotnet), an existing C# Playwright example. I used its separation of scenarios from page interactions as a reference when organizing the test cases and `PaymentFormPage`. That project uses SpecFlow; this one uses NUnit. This reference was reviewed while developing this project; it is not a claim of earlier project history or direct derivation.
+This is part of the broader Swaragam product exploration, but it is kept in a separate repository from the audio-analysis code. The separation lets the research pipeline remain focused while the payment boundary is still being worked out.
 
-## What is implemented
-
-- A static HTML payment-form demo with input validation, accessible error states, and a submission confirmation.
-- A C# Playwright page object that centralizes field locators and user actions.
-- NUnit UI scenarios for the main workflow, invalid inputs, amount boundaries, and recovery after errors.
-- A test-case matrix mapping nine workflow requirements to thirteen parameterized scenarios.
-- A test strategy and GitHub issue template for documenting defects consistently.
-- A review pass that aligned validation behavior, error messages, and `aria-invalid` state checks.
-
-See [`docs/test-cases.md`](docs/test-cases.md) for requirement-to-test mapping and [`docs/test-strategy.md`](docs/test-strategy.md) for scope, risks, and execution criteria.
-
-## Current status and next steps
-
-The project files are prepared for review. The test suite has **not** been executed, so there are no passing test results to report. Next steps are to restore dependencies, install the Playwright browser, run the suite, fix any failures, and record the actual results.
-
-This repository currently covers browser UI behavior only. It has no REST API tests, database or SQL checks, authentication, CI workflow, server-side validation, or real transaction processing. The demo stores and transmits no payment data.
-
-## Repository layout
+The intended connection is a future hosted path, not an existing integration:
 
 ```text
-TransactionWorkflow.sln
-.editorconfig
-.gitignore
-LICENSE
-README.md
-.github/ISSUE_TEMPLATE/bug_report.md
-docs/
-  test-cases.md
-  test-strategy.md
-tests/TransactionWorkflow.UiTests/
-  Pages/PaymentFormPage.cs
-  demo/index.html
-  PaymentWorkflowTests.cs
-  TransactionWorkflow.UiTests.csproj
+Swaragam experience -> application API -> payment provider
+                           ^
+             this repository is exploring the user-facing flow
 ```
 
-## Requirements
+The API, provider adapter, transaction store, and authenticated account flow are not implemented. [`docs/swaragam-integration.md`](docs/swaragam-integration.md) records a proposed seam and the questions that need answers before those pieces are built.
 
-- .NET 8 SDK
-- NuGet access to restore packages
-- PowerShell (`pwsh`) for Playwright browser installation
+## What is here today
 
-## Build and run
+- A static local invoice-request screen with required-field, format, amount-range, and decimal-precision checks.
+- Clear error and accepted states, including `aria-invalid` updates and a recoverable validation path.
+- C# Playwright tests using NUnit, accessible labels, and a small Page Object.
+- Nine behavior requirements linked to thirteen parameterized UI scenarios.
+- A test strategy and a defect template designed to capture reproducible failures.
 
-From the repository root:
+The minimum amount is `0.01`; the maximum is `100000.00`; both ends are inclusive. These values describe this demo only. They are not yet product or API requirements for Swaragam.
+
+## What I am thinking through next
+
+The interesting work begins at the boundary between a screen and a payment service. Some questions are still open:
+
+- Should the browser request a priced plan or product ID instead of submitting an amount?
+- How should retries avoid creating duplicate payment attempts?
+- Which states should the UI show while a provider is waiting for confirmation?
+- How should a provider callback be authenticated and reconciled with the user's view?
+- What should be retained for support, and what data should never be collected here?
+
+These are design questions, not implemented features. The next useful step is to settle the product and transaction model, then write an API contract and test it against a fake provider before connecting any real payment service.
+
+## How the UI checks are organized
+
+The case matrix in [`docs/test-cases.md`](docs/test-cases.md) states the behavior. `PaymentWorkflowTests` exercises the local page. `PaymentFormPage` keeps browser actions and accessible locators together. This makes it possible to read a scenario from expected behavior through to the assertion without hiding the interaction in setup code.
+
+As a structural reference, I reviewed [hippo-digital/playwright-specflow-pom-dotnet](https://github.com/hippo-digital/playwright-specflow-pom-dotnet), which separates scenarios from page interactions in a C# Playwright suite. It uses SpecFlow; this project uses NUnit.
+
+## Current state
+
+The UI, scenario matrix, and supporting notes are drafted and reviewed. **The test suite has not yet been executed**, so there are no passing results to report. The documented commands below are the intended first run; after running them, record the revision, browser version, and actual counts in the execution record.
+
+This project currently has no REST API tests, SQL or persistence checks, authentication, continuous-integration workflow, server-side validation, or payment processing. The demo uses synthetic values only.
+
+## Run locally
+
+Requirements: .NET 8 SDK, NuGet access, and PowerShell (`pwsh`). From the repository root:
 
 ```powershell
 dotnet restore .\TransactionWorkflow.sln
@@ -68,14 +69,13 @@ pwsh .\tests\TransactionWorkflow.UiTests\bin\Debug\net8.0\playwright.ps1 install
 dotnet test .\TransactionWorkflow.sln --no-build
 ```
 
-These are the intended commands; they have not yet been run for this project. See [Microsoft's Playwright for .NET documentation](https://playwright.dev/dotnet/docs/intro) for framework setup details.
+For Playwright setup details, see [Microsoft Playwright for .NET](https://playwright.dev/dotnet/docs/intro).
 
-## AI-assisted development
+## Related work
 
-AI coding assistance was used during drafting and review. The implementation and test results still require owner review and execution; no test pass or production-readiness claim is made.
+[Swaragam](https://github.com/Ramki-2010/Swaragam) explores interpretable raga identification; [JARVIS](https://github.com/Ramki-2010/JARVIS) explores a local-first personal automation layer. This repository is a smaller product-systems question alongside them: how to make an external transaction boundary explicit, testable, and safe to evolve.
 
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
-
 
