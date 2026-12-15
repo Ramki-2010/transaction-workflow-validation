@@ -29,7 +29,7 @@ The current implementation contains the local flow and browser tests. The next l
 - A static local invoice-request screen with required-field, format, amount-range, and decimal-precision checks.
 - Clear error and accepted states, including `aria-invalid` updates and a recoverable validation path.
 - C# Playwright tests using NUnit, accessible labels, and a small Page Object.
-- Nine behavior requirements linked to thirteen parameterized UI scenarios.
+- Fourteen behavior requirements linked to 21 parameterized UI test cases.
 - A test strategy and issue template for capturing reproducible failures.
 
 The minimum amount is `0.01`; the maximum is `100000.00`; both ends are inclusive. These values exercise the demo. Define production limits with the future API contract.
@@ -54,9 +54,9 @@ As a structural reference, I reviewed [hippo-digital/playwright-specflow-pom-dot
 
 ## Current state
 
-On 2026-12-12, the solution built with .NET SDK 8.0.428 (0 warnings, 0 errors) and all 13 UI test cases passed in Playwright Chromium 159.0.8154.6. The run used Windows 11 Home x64 and revision `986d868b2aad81e66703236ebcab7c72b16bc5a6`. See the detailed record in [`docs/test-cases.md`](docs/test-cases.md).
+On 2026-12-15, a GitHub Actions run built the solution and passed all 21 UI test cases on a hosted Windows runner using .NET 8 and Playwright Chromium. The run tested revision `ae0c7ea3aa5b97f75a4729d0ea31c4e41388dfee`. See the [execution record](docs/test-cases.md#latest-execution-record) and [CI run](https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/49610673606).
 
-The current implementation is the static UI and its browser tests. API tests, SQL and persistence validation, authentication, CI, server-side validation, and provider processing are the next integration layers.
+A GitHub Actions workflow now runs the build and browser suite on pushes and pull requests. The current implementation remains a local UI flow and its browser tests. API contract tests, SQL and persistence validation, authentication, server-side validation, and provider processing are remaining integration layers.
 
 ## Run locally
 
