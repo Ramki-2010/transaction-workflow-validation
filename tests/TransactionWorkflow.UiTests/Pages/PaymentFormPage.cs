@@ -23,10 +23,15 @@ public sealed class PaymentFormPage(IPage page)
         await SubmitButton.ClickAsync();
     }
 
+    public async Task SubmitWithEnterAsync(string invoiceReference, string amount)
+    {
+        await InvoiceReference.FillAsync(invoiceReference);
+        await Amount.FillAsync(amount);
+        await Amount.PressAsync("Enter");
+    }
+
     public Task<string> GetValidationMessageAsync() => ValidationMessage.InnerTextAsync();
     public Task<string> GetAcceptedStateAsync() => AcceptedState.InnerTextAsync();
     public Task<string?> GetInvoiceInvalidStateAsync() => InvoiceReference.GetAttributeAsync("aria-invalid");
     public Task<string?> GetAmountInvalidStateAsync() => Amount.GetAttributeAsync("aria-invalid");
 }
-
-
