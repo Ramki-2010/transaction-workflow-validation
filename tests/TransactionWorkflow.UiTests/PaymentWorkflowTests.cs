@@ -58,6 +58,17 @@ public sealed class PaymentWorkflowTests : PageTest
         Assert.That(await _paymentForm.GetAcceptedStateAsync(), Does.Contain($"Request validated for INV-1004: ${amount}"));
     }
 
+    [TestCase("0.1", "$0.10")]
+    [TestCase("1.2", "$1.20")]
+    [Category("Formatting")]
+    public async Task AmountWithOneDecimal_IsDisplayedWithTwo(string amount, string expectedAmount)
+    {
+        await _paymentForm.SubmitAsync("INV-1005", amount);
+
+        Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Does.Contain(expectedAmount));
+    }
+
     [TestCase("", "Enter an invoice reference.")]
     [TestCase("   ", "Enter an invoice reference.")]
     [TestCase("INV_#7", "Use 3-20 letters, digits, or hyphens for the invoice reference.")]
@@ -69,6 +80,31 @@ public sealed class PaymentWorkflowTests : PageTest
         Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.EqualTo(expectedMessage));
         Assert.That(await _paymentForm.GetAcceptedStateAsync(), Is.Empty);
         Assert.That(await _paymentForm.GetInvoiceInvalidStateAsync(), Is.EqualTo("true"));
+    }
+
+    [TestCase("AB")]
+    [TestCase("ABCDEFGHIJKLMNOPQRSTU")]
+    [Category("Boundary")]
+    public async Task InvoiceReferenceOutsideLengthBounds_IsRejected(string invoice)
+    {
+        await _paymentForm.SubmitAsync(invoice, "25.00");
+
+        Assert.That(await _paymentForm.GetValidationMessageAsync(),
+            Is.EqualTo("Use 3-20 letters, digits, or hyphens for the invoice reference."));
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetInvoiceInvalidStateAsync(), Is.EqualTo("true"));
+    }
+
+    [TestCase("ABC")]
+    [TestCase("ABCDEFGHIJKLMNOPQRST")]
+    [Category("Boundary")]
+    public async Task InvoiceReferenceAtLengthBounds_IsAccepted(string invoice)
+    {
+        await _paymentForm.SubmitAsync(invoice, "25.00");
+
+        Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(),
+            Does.Contain($"Request validated for {invoice}: $25.00"));
     }
 
     [Test]
@@ -85,6 +121,30 @@ public sealed class PaymentWorkflowTests : PageTest
         Assert.That(await _paymentForm.GetAcceptedStateAsync(), Does.Contain("Request validated for INV-1003"));
         Assert.That(await _paymentForm.GetAmountInvalidStateAsync(), Is.EqualTo("false"));
     }
+
+    [Test]
+    [Category("Recovery")]
+    public async Task CorrectingInvalidInvoice_ClearsErrorAndShowsAcceptedState()
+    {
+        await _paymentForm.SubmitAsync("INV_#7", "25.00");
+        Assert.That(await _paymentForm.GetInvoiceInvalidStateAsync(), Is.EqualTo("true"));
+
+        await _paymentForm.SubmitAsync("INV-1006", "25.00");
+
+        Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(),
+            Does.Contain("Request validated for INV-1006: $25.00"));
+        Assert.That(await _paymentForm.GetInvoiceInvalidStateAsync(), Is.EqualTo("false"));
+    }
+
+    [Test]
+    [Category("Accessibility")]
+    public async Task PressingEnter_SubmitsValidRequest()
+    {
+        await _paymentForm.SubmitWithEnterAsync("INV-1007", "25.00");
+
+        Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(),
+            Does.Contain("Request validated for INV-1007: $25.00"));
+    }
 }
-
-
