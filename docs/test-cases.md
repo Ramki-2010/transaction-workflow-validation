@@ -14,7 +14,25 @@ This matrix tracks the behavior of the bundled invoice-request screen. Each row 
 | WF-08 | Accept both inclusive amount limits | UI-008 | `0.01`, `100000.00` | Both values reach the accepted state with two decimals | `AmountAtSupportedBoundary_IsAccepted` | Passed |
 | WF-09 | Require an amount | UI-009 | Blank amount; valid invoice reference | Amount error; no accepted state | `InvalidAmount_ShowsErrorWithoutAcceptedState` | Passed |
 
-## Execution record
+## Latest execution record
+
+- **Date:** 2026-12-15
+- **Revision tested:** `ae0c7ea3aa5b97f75a4729d0ea31c4e41388dfee`
+- **Environment:** GitHub Actions hosted Windows runner, .NET 8, Playwright Chromium
+- **Build:** passed
+- **Command:** `dotnet test .\\TransactionWorkflow.sln --configuration Release --no-build --logger "trx;LogFileName=ui-tests.trx"`
+- **Result:** 21 passed, 0 failed, 0 skipped; workflow completed successfully
+- **CI run:** https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/49610673606
+
+## Previous execution record
+
+- **Date:** 2026-12-12
+- **Revision tested:** `986d868b2aad81e66703236ebcab7c72b16bc5a6`
+- **Environment:** Windows 11 Home x64, .NET SDK 8.0.428, Playwright Chromium 159.0.8154.6
+- **Build:** succeeded; 0 warnings, 0 errors
+- **Command:** `dotnet test .\\TransactionWorkflow.sln --no-build --logger "console;verbosity=normal"`
+- **Result:** 13 passed, 0 failed, 0 skipped; 2.03 seconds
+
 
 - **Date:** 2026-12-12
 - **Revision tested:** `986d868b2aad81e66703236ebcab7c72b16bc5a6`
