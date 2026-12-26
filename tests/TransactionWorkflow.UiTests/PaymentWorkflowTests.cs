@@ -147,4 +147,40 @@ public sealed class PaymentWorkflowTests : PageTest
         Assert.That(await _paymentForm.GetAcceptedStateAsync(),
             Does.Contain("Request validated for INV-1007: $25.00"));
     }
+    [TestCase("INV_#7", "25.00", "invoice")]
+    [TestCase("INV-2001", "0.00", "amount")]
+    [Category("Accessibility")]
+    public async Task ValidationError_FocusesInvalidField(string invoice, string amount, string expectedFieldId)
+    {
+        await _paymentForm.SubmitAsync(invoice, amount);
+
+        Assert.That(await _paymentForm.GetFocusedFieldIdAsync(), Is.EqualTo(expectedFieldId));
+    }
+
+    [Test]
+    [Category("Validation")]
+    public async Task ValidInvoiceWithOuterSpaces_UsesTrimmedReference()
+    {
+        await _paymentForm.SubmitAsync(" INV-1008 ", "25.00");
+
+        Assert.That(await _paymentForm.GetValidationMessageAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(),
+            Does.Contain("Request validated for INV-1008: $25.00"));
+    }
+
+    [Test]
+    [Category("Recovery")]
+    public async Task InvalidResubmission_ClearsPreviousAcceptedState()
+    {
+        await _paymentForm.SubmitAsync("INV-1009", "25.00");
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Is.Not.Empty);
+
+        await _paymentForm.SubmitAsync("INV-1009", "0.00");
+
+        Assert.That(await _paymentForm.GetValidationMessageAsync(),
+            Is.EqualTo("Amount must be at least 0.01."));
+        Assert.That(await _paymentForm.GetAcceptedStateAsync(), Is.Empty);
+        Assert.That(await _paymentForm.GetAmountInvalidStateAsync(), Is.EqualTo("true"));
+    }
+
 }

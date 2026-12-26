@@ -29,7 +29,7 @@ The current implementation contains the local flow and browser tests. The next l
 - A static local invoice-request screen with required-field, format, amount-range, and decimal-precision checks.
 - Clear error and accepted states, including `aria-invalid` updates and a recoverable validation path.
 - C# Playwright tests using NUnit, accessible labels, and a small Page Object.
-- Fourteen behavior requirements linked to 21 parameterized UI test cases.
+- Seventeen behavior requirements linked to 25 parameterized UI test cases.
 - A test strategy and issue template for capturing reproducible failures.
 
 The minimum amount is `0.01`; the maximum is `100000.00`; both ends are inclusive. These values exercise the demo. Define production limits with the future API contract.
@@ -54,7 +54,7 @@ As a structural reference, I reviewed [hippo-digital/playwright-specflow-pom-dot
 
 ## Current state
 
-On 2026-12-15, a GitHub Actions run built the solution and passed all 21 UI test cases on a hosted Windows runner using .NET 8 and Playwright Chromium. The run tested revision `ae0c7ea3aa5b97f75a4729d0ea31c4e41388dfee`. See the [execution record](docs/test-cases.md#latest-execution-record) and [CI run](https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/49610673606).
+On 2026-12-26, a GitHub Actions run built the solution and passed all 25 UI test cases on a hosted Windows runner using .NET 8 and Playwright Chromium. The run tested revision `b9a72d4ddf80208608cace8151e0ff626f28b1da`. See the [execution record](docs/test-cases.md#latest-execution-record) and [CI run](https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/51988757771).
 
 A GitHub Actions workflow now runs the build and browser suite on pushes and pull requests. The current implementation remains a local UI flow and its browser tests. API contract tests, SQL and persistence validation, authentication, server-side validation, and provider processing are remaining integration layers.
 
