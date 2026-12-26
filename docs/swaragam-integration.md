@@ -62,3 +62,48 @@ Capture evidence at every step; the service should own the terminal transaction 
 - [Swaragam](https://github.com/Ramki-2010/Swaragam): the research application this payment-flow exploration may support as it moves toward hosted use.
 - [JARVIS](https://github.com/Ramki-2010/JARVIS): another personal project, focused on local-first automation.
 
+
+## Provider research and current progress
+
+**Research checked 2026-12-26.** The public [Swaragam main branch](https://github.com/Ramki-2010/Swaragam/tree/main) currently documents the audio-analysis/research pipeline and does not expose an app client, application API, or backend payment endpoint. This payment work therefore remains a design and browser-validation track until the app's client and server boundary is available.
+
+### Provider paths
+
+- **Razorpay is a candidate for an India-first launch, subject to merchant eligibility and product decisions.** Its Standard Checkout flow has the server create an order, the client open checkout with that order ID, and the server verify the returned signature and reconcile payment status. See [Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps).
+- **Stripe Checkout is an alternative if the merchant account can use Stripe in the intended country and market.** Checkout Sessions can use hosted or embedded checkout; hosted checkout is the simpler first integration. Stripe says new India accounts are invite-only and international payment eligibility has additional requirements, so availability should be confirmed before choosing it. See [Stripe Checkout](https://docs.stripe.com/payments/checkout) and [Stripe India availability](https://support.stripe.com/questions/accepting-international-payments-from-stripe-accounts-in-india).
+
+No provider is selected yet. The project has not established the seller entity, launch region, charge model, currencies, or merchant account eligibility. Do not put provider-specific code in the app until those inputs are settled.
+
+### Proposed transaction path
+
+1. The authenticated app asks its backend to create a purchase for a server-known product or operation. The backend determines amount and currency; the client cannot set the payable amount.
+2. The backend creates a local purchase/payment-attempt record and a provider order or checkout session. The browser receives only the checkout details needed to continue.
+3. The browser return page displays a pending state and asks the backend for the purchase status. A success redirect alone does not prove payment.
+4. The backend verifies provider signatures and handles provider events. For Razorpay, verify the webhook HMAC, deduplicate deliveries using the event ID, and acknowledge only after safely recording the event. For Stripe, verify the signature against the raw request body and use events to complete asynchronous fulfillment. See [Razorpay Webhooks](https://razorpay.com/docs/webhooks) and [Stripe Webhooks](https://docs.stripe.com/webhooks).
+5. A single backend state transition grants the paid capability only after provider-confirmed success. Store provider references and state history, but never raw card data or secrets in the app database or logs.
+6. Add a reconciliation path for delayed events, timeouts, and mismatched client/server status.
+
+### Test plan and evidence
+
+The existing browser suite validates the local request form and visible UI states. The latest recorded GitHub Actions run, [run 51989419050](https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/51989419050), passed **25 UI tests, 0 failed, 0 skipped** on 2026-12-26. These are not provider or backend payment tests: no payment API, provider account, or webhook endpoint is currently connected.
+
+Before connecting a live provider, add backend/contract tests for:
+
+- unknown product and client-submitted price tampering;
+- unauthenticated or wrong-account purchase access;
+- success, decline, cancellation, and pending/late confirmation;
+- invalid signatures, duplicate and out-of-order events, and event replay;
+- provider timeout followed by retry without duplicate charge or entitlement;
+- webhook retry/reconciliation and a duplicate fulfillment attempt;
+- secret and payment-data redaction in logs.
+
+Run provider sandbox scenarios after a backend adapter exists. Razorpay documents Test Mode as simulated transactions that do not move real money; use it for order, checkout, and callback validation before any live-mode setup. See [Razorpay Sandbox](https://razorpay.com/docs/api/sandbox-setup).
+
+### Decisions needed to start app integration
+
+- App repository, client framework, and backend stack/API location.
+- Paid product: one-time purchase, subscription, or another operation; entitlement and refund behavior.
+- Launch country, supported currencies, tax handling, and the merchant entity/account.
+- Provider account eligibility and selection.
+
+Once those are known, the next code step is a provider-neutral purchase API and fake-provider contract tests, followed by one provider sandbox adapter.
