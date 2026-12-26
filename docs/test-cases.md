@@ -22,15 +22,21 @@ This matrix tracks the behavior of the bundled invoice-request screen. Each row 
 | WF-16 | Trim surrounding invoice-reference spaces | UI-016 | ` INV-1008 ` | Accepted state shows the trimmed reference | `ValidInvoiceWithOuterSpaces_UsesTrimmedReference` | Passed |
 | WF-17 | Clear accepted state after an invalid resubmission | UI-017 | Submit valid request, then invalid amount | Old accepted state clears and validation error appears | `InvalidResubmission_ClearsPreviousAcceptedState` | Passed |
 
+## Purchase-service contract checks
+
+The NUnit contract suite exercises the application service with an in-memory store and fake provider. It checks that catalog pricing is authoritative, repeated requests reuse a checkout, unknown products are rejected before provider calls, an idempotency key cannot be reused for another product under the same account, and a reserved purchase can retry after a simulated provider failure.
+
+These tests do not exercise an HTTP endpoint, database, authentication middleware, provider SDK, or webhook.
+
 ## Latest execution record
 
 - **Date:** 2026-12-26
-- **Revision tested:** `b9a72d4ddf80208608cace8151e0ff626f28b1da`
+- **Revision tested:** `6e54ec88943bc4a5336dac8a4f285a6eb545ad50`
 - **Environment:** GitHub Actions hosted Windows runner, .NET 8, Playwright Chromium
 - **Build:** passed
 - **Command:** `dotnet test .\\TransactionWorkflow.sln --configuration Release --no-build --logger "trx;LogFileName=ui-tests.trx"`
-- **Result:** 25 passed, 0 failed, 0 skipped; workflow completed successfully
-- **CI run:** https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/51988757771
+- **Result:** 30 passed, 0 failed, 0 skipped (25 UI cases and 5 purchase-service contract tests)
+- **CI run:** https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/51992290999
 
 ## Previous execution record
 
