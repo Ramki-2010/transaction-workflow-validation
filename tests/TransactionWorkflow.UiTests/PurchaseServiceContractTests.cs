@@ -84,18 +84,9 @@ public sealed class PurchaseServiceContractTests
         Assert.That(fixture.Provider.LastRequest!.PurchaseId, Is.EqualTo(retry.PurchaseId));
     }
 
-    private sealed class PurchaseFixture(bool includeSecondProduct = false)
+    private sealed class PurchaseFixture
     {
-        private readonly FakePurchaseStore _store = new();
-
-        public FakePaymentProvider Provider { get; } = new();
-
-        public PurchaseService Service { get; } = CreateService(includeSecondProduct, _store, null!);
-
-        private static PurchaseService CreateService(
-            bool includeSecondProduct,
-            FakePurchaseStore store,
-            FakePaymentProvider? provider)
+        public PurchaseFixture(bool includeSecondProduct = false)
         {
             var products = new List<ProductPrice>
             {
@@ -107,9 +98,15 @@ public sealed class PurchaseServiceContractTests
                 products.Add(new ProductPrice("premium-export", 79900, "INR"));
             }
 
-            var actualProvider = provider ?? new FakePaymentProvider();
-            return new PurchaseService(new FakeProductCatalog(products), actualProvider, store);
+            Provider = new FakePaymentProvider();
+            Service = new PurchaseService(
+                new FakeProductCatalog(products),
+                Provider,
+                new FakePurchaseStore());
         }
+
+        public FakePaymentProvider Provider { get; }
+        public PurchaseService Service { get; }
     }
 
     private sealed class FakeProductCatalog(IEnumerable<ProductPrice> products) : IProductCatalog
