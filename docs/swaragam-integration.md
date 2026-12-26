@@ -1,10 +1,10 @@
 # Swaragam payment integration sketch
 
-This note outlines a possible path from the local invoice-request flow to a hosted Swaragam payment service. The current implementation begins at the browser; the service contract remains to be designed.
+This note tracks the path from the local invoice-request flow toward a hosted Swaragam payment service. A provider-neutral application service and fake-provider contract tests now exist; the HTTP host, durable store, authentication, and provider adapter remain to be designed and built.
 
 ## Current shape
 
-The [Swaragam architecture](https://github.com/Ramki-2010/Swaragam/blob/main/docs/ARCHITECTURE.md) describes a local audio-analysis pipeline: vocal isolation, pitch extraction, feature modeling, and raga scoring. This repository is a separate workstream with a static invoice-request page and C# Playwright UI tests. The tests cover input validation and user-visible states.
+The [Swaragam architecture](https://github.com/Ramki-2010/Swaragam/blob/main/docs/ARCHITECTURE.md) describes a local audio-analysis pipeline: vocal isolation, pitch extraction, feature modeling, and raga scoring. This repository is a separate workstream with a static invoice-request page, C# Playwright UI tests, and a `TransactionWorkflow.Payments` application-service project. The payment service is not yet hosted as an HTTP API.
 
 ## Possible boundary
 
@@ -24,7 +24,7 @@ Payment provider adapter  ---->  provider
     +--------------------------------+
 ```
 
-The current browser flow explores the user's entry point. The application API, provider adapter, and transaction lifecycle are the next design and implementation layers.
+The browser flow explores the user's entry point. `PurchaseService` now establishes an application boundary: it receives a product ID and idempotency key, reads server-configured product pricing, reserves a purchase through `IPurchaseStore`, and requests a hosted checkout through `IPaymentProvider`. The HTTP endpoint, authentication integration, durable store, provider adapter, and payment state updates remain future layers.
 
 ## Candidate safeguards
 
@@ -46,14 +46,13 @@ The current browser flow explores the user's entry point. The application API, p
 
 The local amount field currently exercises input behavior. The future request schema should reflect the product and pricing decisions above.
 
-## Suggested implementation sequence
+## Implementation sequence and current progress
 
-1. Agree the hosted product and charge model.
-2. Write a small API contract with explicit request, response, error, and state-transition examples.
-3. Add contract tests against a fake provider, including timeout, decline, duplicate retry, and delayed confirmation.
-4. Implement server-owned pricing and idempotent payment attempts.
-5. Add provider callback verification and reconciliation tests.
-6. Connect a provider's test environment and build the hosted client path.
+1. **Product and charge model — open.** Decide what is sold, where, in which currency, and how refunds and entitlements work.
+2. **Provider-neutral service boundary — implemented in this iteration.** `PurchaseService` resolves catalog price, reserves the account-scoped idempotency key through a store contract, and delegates checkout creation to a provider contract.
+3. **Fake-provider contract tests — implemented in this iteration.** Tests cover server-owned price, repeat requests, unknown products, conflicting reuse of a key, and retry after a simulated provider failure.
+4. **HTTP API and durable store — next.** Bind account identity from server authentication, validate request shape, persist purchase reservations with a database uniqueness constraint, and test the HTTP contract.
+5. **Provider adapter and lifecycle — after provider selection.** Implement sandbox checkout, signature/webhook verification, reconciliation, refunds, and terminal purchase-state updates.
 
 Capture evidence at every step; the service should own the terminal transaction state shown to the user.
 
@@ -65,7 +64,7 @@ Capture evidence at every step; the service should own the terminal transaction 
 
 ## Provider research and current progress
 
-**Research checked 2026-12-26.** The public [Swaragam main branch](https://github.com/Ramki-2010/Swaragam/tree/main) currently documents the audio-analysis/research pipeline and does not expose an app client, application API, or backend payment endpoint. This payment work therefore remains a design and browser-validation track until the app's client and server boundary is available.
+**Research checked 2026-12-26.** The public [Swaragam main branch](https://github.com/Ramki-2010/Swaragam/tree/main) documents the audio-analysis/research pipeline and does not expose an app client, application API, or backend payment endpoint. The separate transaction repo now has an application-service contract and tests, but it is not connected to an app route or live payment flow.
 
 ### Provider paths
 
@@ -85,7 +84,7 @@ No provider is selected yet. The project has not established the seller entity, 
 
 ### Test plan and evidence
 
-The existing browser suite validates the local request form and visible UI states. The latest recorded GitHub Actions run, [run 51989419050](https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/51989419050), passed **25 UI tests, 0 failed, 0 skipped** on 2026-12-26. These are not provider or backend payment tests: no payment API, provider account, or webhook endpoint is currently connected.
+The GitHub Actions run [51992290999](https://github.com/Ramki-2010/transaction-workflow-validation/actions/runs/51992290999) passed **30 tests, 0 failed, 0 skipped** on 2026-12-26: 25 existing UI cases and 5 new purchase-service contract tests. The contract tests use a fake provider; no payment API, provider account, or webhook endpoint is connected.
 
 Before connecting a live provider, add backend/contract tests for:
 
@@ -106,4 +105,4 @@ Run provider sandbox scenarios after a backend adapter exists. Razorpay document
 - Launch country, supported currencies, tax handling, and the merchant entity/account.
 - Provider account eligibility and selection.
 
-Once those are known, the next code step is a provider-neutral purchase API and fake-provider contract tests, followed by one provider sandbox adapter.
+Once the app stack and product decisions are known, the next code step is an authenticated HTTP endpoint and durable store around the service boundary, followed by API-level tests and one provider sandbox adapter.
