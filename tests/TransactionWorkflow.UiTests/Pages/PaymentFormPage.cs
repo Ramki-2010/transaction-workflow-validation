@@ -34,4 +34,5 @@ public sealed class PaymentFormPage(IPage page)
     public Task<string> GetAcceptedStateAsync() => AcceptedState.InnerTextAsync();
     public Task<string?> GetInvoiceInvalidStateAsync() => InvoiceReference.GetAttributeAsync("aria-invalid");
     public Task<string?> GetAmountInvalidStateAsync() => Amount.GetAttributeAsync("aria-invalid");
+    public Task<string?> GetFocusedFieldIdAsync() => page.Locator(":focus").GetAttributeAsync("id");
 }
