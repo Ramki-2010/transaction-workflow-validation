@@ -12,6 +12,9 @@
     <PackageReference Include="NUnit3TestAdapter" Version="5.1.0" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\TransactionWorkflow.Payments\TransactionWorkflow.Payments.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <None Update="demo\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
