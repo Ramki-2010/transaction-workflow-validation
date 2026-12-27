@@ -54,7 +54,7 @@ The local amount field currently exercises input behavior. The future request sc
 4. **HTTP API and durable store — next.** Bind account identity from server authentication, validate request shape, persist purchase reservations with a database uniqueness constraint, and test the HTTP contract.
 5. **Provider adapter and lifecycle — after provider selection.** Implement sandbox checkout, signature/webhook verification, reconciliation, refunds, and terminal purchase-state updates.
 
-Capture evidence at every step; the service should own the terminal transaction state shown to the user.
+See the detailed [hosted payments, authentication, storage, coupon, and PRO plan](hosted-payments-plan.md) for proposed routes, records, states, acceptance checks, and open product decisions. Capture evidence at every step; the service should own the terminal transaction state shown to the user.
 
 ## Related work
 

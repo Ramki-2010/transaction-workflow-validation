@@ -38,7 +38,7 @@ The minimum amount is `0.01`; the maximum is `100000.00`; both ends are inclusiv
 
 ## What I am thinking through next
 
-The application-service contract and fake-provider tests are now in place. The next engineering work is to add an HTTP host that gets account identity from authentication, a durable purchase store with unique account/idempotency constraints, and API-level tests. Product, currency, and merchant decisions still need to be settled before a provider adapter is selected.
+The application-service contract and fake-provider tests are now in place. The proposed backend, authentication, durable storage, coupon, and PRO subscription work is laid out in the [hosted payments plan](docs/hosted-payments-plan.md). Product, currency, and merchant decisions still need to be settled before a provider adapter is selected.
 
 ## How the UI checks are organized
 
