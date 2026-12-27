@@ -1,7 +1,7 @@
 # Hosted payments, PRO, and coupons plan
 
 **Status:** planning  
-**Last reviewed:** 2026-12-26
+**Last reviewed:** 2026-12-27
 
 This plan builds on the provider-neutral `PurchaseService` in this repository. It does not assume that Swaragam already has an app backend. Keep payment and entitlement work in an application service; keep the audio-analysis pipeline independent.
 
